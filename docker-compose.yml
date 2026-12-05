@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: auction
+      POSTGRES_USER: auction
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auction_dev_password}
+    volumes: [postgres_data:/var/lib/postgresql/data, ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U auction -d auction"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [auction-net]
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-auction}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-auction_dev_password}
+    ports: ["15672:15672"]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [auction-net]
+    restart: unless-stopped
+  user-service:
+    build: {context: ., dockerfile: src/UserService/Dockerfile}
+    environment:
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+    ports: ["5101:8080"]
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [auction-net]
+    restart: unless-stopped
+  auction-service:
+    build: {context: ., dockerfile: src/AuctionService/Dockerfile}
+    environment:
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+    ports: ["5102:8080"]
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [auction-net]
+    restart: unless-stopped
+  bid-service:
+    build: {context: ., dockerfile: src/BidService/Dockerfile}
+    environment:
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-auction}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-auction_dev_password}
+    ports: ["5103:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    networks: [auction-net]
+    restart: unless-stopped
+  notification-service:
+    build: {context: ., dockerfile: src/NotificationService/Dockerfile}
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-auction}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-auction_dev_password}
+    ports: ["5104:8080"]
+    depends_on: {rabbitmq: {condition: service_healthy}}
+    networks: [auction-net]
+    restart: unless-stopped
+  web:
+    build: {context: ., dockerfile: src/OnlineAuction.Web/Dockerfile}
+    ports: ["8080:8080"]
+    networks: [auction-net]
+    restart: unless-stopped
+networks:
+  auction-net: {driver: bridge}
+volumes:
+  postgres_data:

@@ -1,0 +1,7 @@
+<Solution>
+<Project Path="src/UserService/UserService.csproj"/>
+<Project Path="src/AuctionService/AuctionService.csproj"/>
+<Project Path="src/BidService/BidService.csproj"/>
+<Project Path="src/NotificationService/NotificationService.csproj"/>
+<Project Path="src/OnlineAuction.Web/OnlineAuction.Web.csproj"/>
+</Solution>

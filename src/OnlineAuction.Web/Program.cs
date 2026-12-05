@@ -1,0 +1,1 @@
+var b=WebApplication.CreateBuilder(args);b.Logging.AddConsole();var app=b.Build();app.UseDefaultFiles();app.UseStaticFiles();app.MapGet("/health",()=>Results.Ok(new{trangThai="Hoạt động"}));app.Run();
