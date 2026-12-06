@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: auction
       POSTGRES_USER: auction
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auction_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes: [postgres_data:/var/lib/postgresql/data, ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro]
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U auction -d auction"]
@@ -17,7 +17,7 @@ services:
     image: rabbitmq:4-management
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-auction}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-auction_dev_password}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
     ports: ["15672:15672"]
     healthcheck:
       test: ["CMD","rabbitmq-diagnostics","-q","ping"]
@@ -29,7 +29,7 @@ services:
   user-service:
     build: {context: ., dockerfile: src/UserService/Dockerfile}
     environment:
-      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports: ["5101:8080"]
     depends_on: {postgres: {condition: service_healthy}}
     networks: [auction-net]
@@ -37,7 +37,7 @@ services:
   auction-service:
     build: {context: ., dockerfile: src/AuctionService/Dockerfile}
     environment:
-      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports: ["5102:8080"]
     depends_on: {postgres: {condition: service_healthy}}
     networks: [auction-net]
@@ -45,10 +45,10 @@ services:
   bid-service:
     build: {context: ., dockerfile: src/BidService/Dockerfile}
     environment:
-      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:-auction_dev_password}
+      CONNECTION_STRING: Host=postgres;Database=auction;Username=auction;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: ${RABBITMQ_USER:-auction}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-auction_dev_password}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
     ports: ["5103:8080"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -60,7 +60,7 @@ services:
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: ${RABBITMQ_USER:-auction}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-auction_dev_password}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
     ports: ["5104:8080"]
     depends_on: {rabbitmq: {condition: service_healthy}}
     networks: [auction-net]
