@@ -67,6 +67,14 @@ services:
     restart: unless-stopped
   web:
     build: {context: ., dockerfile: src/OnlineAuction.Web/Dockerfile}
+    environment:
+      AUCTION_SERVICE_URL: http://auction-service:8080
+      BID_SERVICE_URL: http://bid-service:8080
+      USER_SERVICE_URL: http://user-service:8080
+    depends_on:
+      auction-service: {condition: service_started}
+      bid-service: {condition: service_started}
+      user-service: {condition: service_started}
     ports: ["8080:8080"]
     networks: [auction-net]
     restart: unless-stopped

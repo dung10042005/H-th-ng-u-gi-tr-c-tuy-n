@@ -1,1 +1,152 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đấu Giá Việt</title><link rel="stylesheet" href="/style.css"></head><body><header><h1>ĐẤU GIÁ VIỆT</h1><p>Hệ thống đấu giá trực tuyến</p></header><main><h2>Nền tảng hệ thống phân tán</h2><p>Web client tiếng Việt. Các dịch vụ được triển khai độc lập và cung cấp REST API.</p><ul><li><a href="http://localhost:5101/health">Kiểm tra UserService</a></li><li><a href="http://localhost:5102/health">Kiểm tra AuctionService</a></li><li><a href="http://localhost:5103/health">Kiểm tra BidService</a></li><li><a href="http://localhost:5104/health">Kiểm tra NotificationService</a></li></ul><p class="warning">Đây là bản nền tảng kỹ thuật cần tiếp tục tích hợp giao diện nghiệp vụ, JWT/phân quyền, transactional outbox và kiểm thử trước khi nghiệm thu.</p></main></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b46">
+    <title>Đấu Giá Việt | Sàn đấu giá trực tuyến</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <a href="#home" class="logo">ĐẤU GIÁ<span>VIỆT</span></a>
+            <nav aria-label="Điều hướng chính">
+                <a href="#home">Trang chủ</a>
+                <a href="#auctions">Phiên đấu giá</a>
+                <a href="#how">Cách hoạt động</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn-outline" type="button" onclick="showLogin()">Đăng nhập</button>
+                <button class="btn-primary" type="button" onclick="openCreateModal()">+ Tạo phiên đấu giá</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <span class="eyebrow">SÀN ĐẤU GIÁ TRỰC TUYẾN</span>
+                    <h1>Sở hữu món đồ bạn yêu thích <span>bằng một phiên đấu giá.</span></h1>
+                    <p>Khám phá những sản phẩm độc đáo, tham gia đấu giá trực tuyến và tìm kiếm mức giá tốt nhất.</p>
+                    <div class="hero-actions">
+                        <a href="#auctions" class="btn-primary">Khám phá ngay</a>
+                        <a href="#how" class="btn-outline">Tìm hiểu thêm</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div><strong>1.200+</strong><span>Người tham gia</span></div>
+                        <div><strong id="auctionCount">—</strong><span>Phiên đấu giá</span></div>
+                        <div><strong>98%</strong><span>Giao dịch thành công</span></div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="hero-card">
+                        <img src="/images/dong-ho.jpg" alt="Đồng hồ cao cấp">
+                        <span class="live-label">● ĐANG DIỄN RA</span>
+                        <h3>Đồng hồ cao cấp</h3>
+                        <p>Giá hiện tại</p>
+                        <strong>15.500.000₫</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auction-section container" id="auctions">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">CƠ HỘI DÀNH CHO BẠN</span>
+                    <h2>Phiên đấu giá nổi bật</h2>
+                    <p>Khám phá các sản phẩm đang được quan tâm.</p>
+                </div>
+                <button class="btn-outline" type="button" onclick="loadAuctions()">Làm mới</button>
+            </div>
+            <p id="auctionNotice" class="notice" role="status">Đang tải phiên đấu giá...</p>
+            <div id="auction-list" class="auction-grid"></div>
+            <div id="emptyState" class="empty-state" hidden>
+                <h3>Chưa có phiên đấu giá</h3>
+                <p>Hãy tạo phiên đấu giá đầu tiên hoặc thử tải lại danh sách.</p>
+            </div>
+        </section>
+
+        <section class="how-section" id="how">
+            <div class="container">
+                <div class="section-heading center">
+                    <span class="eyebrow">ĐƠN GIẢN VÀ NHANH CHÓNG</span>
+                    <h2>Tham gia đấu giá chỉ với 3 bước</h2>
+                </div>
+                <div class="steps">
+                    <div class="step-card"><div class="step-number">01</div><h3>Tạo tài khoản</h3><p>Đăng ký tài khoản để bắt đầu trải nghiệm sàn đấu giá.</p></div>
+                    <div class="step-card"><div class="step-number">02</div><h3>Chọn sản phẩm</h3><p>Tìm kiếm sản phẩm và tham gia phiên đấu giá yêu thích.</p></div>
+                    <div class="step-card"><div class="step-number">03</div><h3>Đặt giá và chiến thắng</h3><p>Đưa ra mức giá phù hợp và chờ kết quả đấu giá.</p></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div><a href="#home" class="logo">ĐẤU GIÁ<span>VIỆT</span></a><p>Nền tảng đấu giá trực tuyến hiện đại.</p></div>
+            <p>© 2026 Đấu Giá Việt. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="loginModal" aria-hidden="true">
+        <div class="modal-content">
+            <button class="close-btn" type="button" onclick="closeModal('loginModal')" aria-label="Đóng">×</button>
+            <h2>Đăng nhập</h2>
+            <p class="modal-description">Đăng nhập bằng tài khoản Đấu Giá Việt.</p>
+            <form id="loginForm">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" required autocomplete="email">
+                <label for="loginPassword">Mật khẩu</label>
+                <input type="password" id="loginPassword" required autocomplete="current-password">
+                <button type="submit" class="btn-primary full-width">Đăng nhập</button>
+                <p id="loginMessage" class="form-message" role="status"></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="createModal" aria-hidden="true">
+        <div class="modal-content">
+            <button class="close-btn" type="button" onclick="closeCreateModal()" aria-label="Đóng">×</button>
+            <h2>Tạo phiên đấu giá</h2>
+            <p class="modal-description">Nhập thông tin sản phẩm của bạn.</p>
+            <form id="createAuctionForm">
+                <label for="title">Tên sản phẩm</label>
+                <input type="text" id="title" maxlength="200" required placeholder="Ví dụ: Đồng hồ cao cấp">
+                <label for="description">Mô tả</label>
+                <textarea id="description" required placeholder="Mô tả sản phẩm..."></textarea>
+                <label for="startingPrice">Giá khởi điểm (VNĐ)</label>
+                <input type="number" id="startingPrice" min="1" required>
+                <label for="startTime">Thời gian bắt đầu</label>
+                <input type="datetime-local" id="startTime" required>
+                <label for="endTime">Thời gian kết thúc</label>
+                <input type="datetime-local" id="endTime" required>
+                <button type="submit" class="btn-primary full-width">Tạo phiên đấu giá</button>
+                <p id="createMessage" class="form-message" role="status"></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="bidModal" aria-hidden="true">
+        <div class="modal-content">
+            <button class="close-btn" type="button" onclick="closeBidModal()" aria-label="Đóng">×</button>
+            <h2>Tham gia đấu giá</h2>
+            <p id="bidProductName" class="modal-description"></p>
+            <p id="minimumBid" class="minimum-bid"></p>
+            <form id="bidForm">
+                <input type="hidden" id="bidAuctionId">
+                <label for="bidderName">Tên người đặt giá</label>
+                <input type="text" id="bidderName" maxlength="150" required>
+                <label for="bidAmount">Giá bạn muốn đặt (VNĐ)</label>
+                <input type="number" id="bidAmount" min="1" required>
+                <button type="submit" class="btn-primary full-width">Xác nhận đặt giá</button>
+                <p id="bidMessage" class="form-message" role="status"></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
